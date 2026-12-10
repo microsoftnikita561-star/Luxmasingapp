@@ -98,7 +98,7 @@ export default function Profiles() {
                           {GROUPS.map((g) => (
                             <div key={g}>
                               <div className="sub-title">{t(GROUP_LABEL[g])}</div>
-                              <KV rows={Object.entries(p[g]).filter(([, v]) => typeof v !== "object").map(([k, v]) => [<span className="mono small">{k}</span>, <span className="mono">{typeof v === "number" ? fmtNum(v, 4) : String(v)}</span>])} />
+                              <KV compact rows={Object.entries(p[g]).filter(([, v]) => typeof v !== "object").map(([k, v]) => [<span className="mono small">{k}</span>, <span className="mono">{typeof v === "number" ? fmtNum(v, 4) : String(v)}</span>])} />
                             </div>
                           ))}
                         </div>

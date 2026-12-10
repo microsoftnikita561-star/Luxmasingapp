@@ -86,9 +86,9 @@ export function Stat({ label, value, sub }: { label: ReactNode; value: ReactNode
   );
 }
 
-export function KV({ rows }: { rows: [ReactNode, ReactNode][] }) {
+export function KV({ rows, compact }: { rows: [ReactNode, ReactNode][]; compact?: boolean }) {
   return (
-    <dl className="kv">
+    <dl className={`kv ${compact ? "kv-compact" : ""}`}>
       {rows.map(([k, v], i) => (
         <div key={i} className="kv-row">
           <dt>{k}</dt>
@@ -108,7 +108,16 @@ export function Meter({ value, max = 1 }: { value: number; max?: number }) {
   );
 }
 
-export function Field({ label, children, hint }: { label: ReactNode; children: ReactNode; hint?: ReactNode }) {
+/** Labelled form control. Use `group` when the children are several inputs (checkbox lists). */
+export function Field({ label, children, hint, group }: { label: ReactNode; children: ReactNode; hint?: ReactNode; group?: boolean }) {
+  if (group)
+    return (
+      <div className="field" role="group">
+        <span className="field-label">{label}</span>
+        {children}
+        {hint && <span className="field-hint">{hint}</span>}
+      </div>
+    );
   return (
     <label className="field">
       <span className="field-label">{label}</span>
@@ -204,7 +213,13 @@ export function ObjectTable({ obj }: { obj: Record<string, unknown> }) {
             <tr key={k}>
               <td className="mono">{k}</td>
               <td>
-                {typeof v === "boolean" ? <Badge tone={v ? "ok" : "bad"}>{v ? t("yes") : t("no")}</Badge> : <span className="mono">{fmtValue(v)}</span>}
+                {typeof v === "boolean" ? (
+                  <Badge tone={v ? "ok" : "bad"}>{v ? t("yes") : t("no")}</Badge>
+                ) : v !== null && typeof v === "object" ? (
+                  <pre className="json">{JSON.stringify(v, null, 1)}</pre>
+                ) : (
+                  <span className="mono break">{fmtValue(v)}</span>
+                )}
               </td>
             </tr>
           ))}

@@ -66,6 +66,9 @@ class Hub:
         self.priors: dict[str, PolicyPrior | None] = {}
         self.train_proc: subprocess.Popen | None = None
         self.rtt_ms: float | None = None
+        # PHANTOM_RECORD=1: write player trajectories (8 Hz) to runtime/recordings for the blind test
+        self.record = os.environ.get("PHANTOM_RECORD") == "1"
+        self._rec_file = None
         self.controller = SessionController(self._runtime_for, self.db, self.profiles, self.maps, self.scenarios_dir,
                                             self.cfg.cache_dir, self.send)
 
@@ -139,6 +142,8 @@ class Hub:
                 "players": [{"slot": p.slot, "name": p.name, "bot": p.is_bot, "team": p.team.name, "alive": p.alive,
                              "hp": p.health, "place": p.place} for p in world.players.values()],
             }
+            if self.record and self.snapshots % 4 == 0:  # 8 Hz trajectories for the blind test
+                self._record(world)
             cmds = self.controller.on_snapshot(world)
             if cmds:
                 self.send({"type": "commands", "tick": world.tick, "bots": cmds})
@@ -164,6 +169,17 @@ class Hub:
             self._chat(msg)
         elif t == "pong":
             self.rtt_ms = (time.time() - float(msg.get("t", 0))) * 1000.0
+
+    def _record(self, world: WorldState) -> None:
+        if self._rec_file is None:
+            d = Path(self.cfg.runtime_dir) / "recordings"
+            d.mkdir(parents=True, exist_ok=True)
+            self._rec_file = open(d / f"{time.strftime('%Y%m%d_%H%M%S')}_{world.map_name}.jsonl", "a", encoding="utf-8")
+        self._rec_file.write(json.dumps({
+            "t": round(world.time, 3), "round": world.round.number, "map": world.map_name,
+            "players": [{"slot": p.slot, "is_bot": p.is_bot, "alive": p.alive, "pos": p.pos.to_list(),
+                         "yaw": round(p.yaw, 2), "pitch": round(p.pitch, 2)} for p in world.players.values()],
+        }, separators=(",", ":")) + "\n")
 
     def _merge_nav_export(self, msg: dict) -> None:
         """In-game spawns/bombsites override demo-derived ones; areas kept if awpy nav exists."""
@@ -552,10 +568,17 @@ def models():
 @app.post("/api/models/activate")
 def models_activate(map: str, version: str):
     h = H()
-    try:
-        Registry(h.cfg.models_dir).set_active(map, version)
-    except KeyError:
-        raise HTTPException(404, version)
+    reg = Registry(h.cfg.models_dir)
+    if version == "pretrained":  # fall back to models/pretrained/<map>
+        d = reg.load()
+        d.get("active", {}).pop(map, None)
+        if reg.file.exists():
+            reg.file.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    else:
+        try:
+            reg.set_active(map, version)
+        except KeyError:
+            raise HTTPException(404, version)
     h.priors.pop(map, None)
     return {"active": version}
 
@@ -637,9 +660,13 @@ def scenario_delete(name: str):
 EDITABLE = {"bridge_port", "api_port", "server_port", "default_map", "language", "awpy_data_version"}
 
 
+def _config_file() -> Path:
+    return Path(os.environ.get("PHANTOM_CONFIG", ROOT / "config" / "phantom.json"))
+
+
 @app.get("/api/settings")
 def settings_get():
-    f = ROOT / "config" / "phantom.json"
+    f = _config_file()
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
 
@@ -648,7 +675,7 @@ def settings_set(d: dict):
     bad = set(d) - EDITABLE
     if bad:
         raise HTTPException(400, f"not editable from the dashboard: {sorted(bad)}")
-    f = ROOT / "config" / "phantom.json"
+    f = _config_file()
     cur = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     cur.update(d)
     f.write_text(json.dumps(cur, indent=2, ensure_ascii=False), encoding="utf-8")

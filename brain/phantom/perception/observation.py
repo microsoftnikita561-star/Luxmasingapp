@@ -206,6 +206,7 @@ class ObservationBuilder:
             bomb_planted=planted,
             bomb_site_known=site_known,
             bomb_pos_known=pos_known,
+            bomb_dropped_pos=(world.round.bomb_pos if team == Team.T and world.round.bomb_state == "dropped" else None),
             smokes=list(world.smokes),
             killfeed=list(self._killfeed[-10:]),
         )

@@ -116,8 +116,12 @@ def tempo_features(ticks: pd.DataFrame, feats: dict[str, PlayerFeatures]) -> Non
 
 
 def reaction_times(ticks: pd.DataFrame, events: dict[str, pd.DataFrame], map_name: str,
-                   vis_checker) -> tuple[dict[str, list[float]], dict]:
-    """See module docstring.  ``vis_checker`` has ``is_visible(a, b)``."""
+                   vis_checker, details: list | None = None) -> tuple[dict[str, list[float]], dict]:
+    """See module docstring.  ``vis_checker`` has ``is_visible(a, b)``.
+
+    If ``details`` is a list, one dict per measured engagement is appended:
+    ``{"ttfs", "ecc", "dist"}`` — angle between the shooter's view and the
+    victim's chest at visibility onset, and distance (used by calibration)."""
     hurts = events.get("player_hurt", pd.DataFrame())
     fires = events.get("weapon_fire", pd.DataFrame())
     report = {"engagements": 0, "measured": 0, "already_visible": 0, "prefire": 0, "no_fire": 0, "too_slow": 0,
@@ -178,6 +182,15 @@ def reaction_times(ticks: pd.DataFrame, events: dict[str, pd.DataFrame], map_nam
             continue
         out.setdefault(a, []).append(rt)
         report["measured"] += 1
+        if details is not None:
+            ra, rv = pa.loc[window[i]], pv.loc[window[i]]
+            dx, dy = float(rv["X"]) - float(ra["X"]), float(rv["Y"]) - float(ra["Y"])
+            dz = (float(rv["Z"]) + 45.0) - (float(ra["Z"]) + 64.0)
+            yaw_to = math.degrees(math.atan2(dy, dx))
+            pitch_to = -math.degrees(math.atan2(dz, math.hypot(dx, dy)))
+            dyaw = (yaw_to - float(ra["yaw"]) + 180.0) % 360.0 - 180.0
+            dpitch = pitch_to - float(ra["pitch"])
+            details.append({"ttfs": rt, "ecc": math.hypot(dyaw, dpitch), "dist": math.hypot(dx, dy)})
     return out, report
 
 

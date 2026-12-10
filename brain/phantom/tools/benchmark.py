@@ -21,7 +21,7 @@ import collections
 import json
 import math
 import os
-import resource
+import sys
 import time
 import traceback
 from pathlib import Path
@@ -33,6 +33,15 @@ from ..profiles.profile import ProfileStore
 from ..server.runtime import BotSpec, BrainRuntime
 from ..sim.world import DT, SimWorld
 from ..util.config import load_config
+
+
+def _rss_mb() -> float | None:
+    try:
+        import psutil
+
+        return round(psutil.Process().memory_info().rss / 2**20, 1)
+    except Exception:
+        return None
 
 
 def jsd(p: dict, q: dict) -> float:
@@ -93,6 +102,8 @@ def run(map_name: str, rounds: int, use_prior: bool, holdout: str | None, seed: 
     t_wall, cpu0 = time.time(), time.process_time()
     completed = 0
     for r in range(rounds):
+        if r and r % 10 == 0:
+            print(f"  {r}/{rounds} rounds, {time.time() - t_wall:.0f}s", file=sys.stderr, flush=True)
         w.start_round()
         steps = 0
         try:
@@ -130,7 +141,7 @@ def run(map_name: str, rounds: int, use_prior: bool, holdout: str | None, seed: 
         "brain_latency_per_update_10_bots": rt.stats.summary(),
         "wall_s": round(wall, 1), "cpu_s": round(cpu, 1),
         "simulated_s": round(sum(durations), 1),
-        "max_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1) if os.name != "nt" else None,
+        "rss_mb": _rss_mb(),
         "outcomes": dict(results), "plans": dict(plans),
         "round_duration_s": {"p10": round(ds[len(ds) // 10], 1), "median": round(ds[len(ds) // 2], 1),
                              "p90": round(ds[int(len(ds) * 0.9) - 1], 1)} if ds else None,

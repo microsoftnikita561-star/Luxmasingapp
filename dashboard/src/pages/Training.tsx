@@ -3,7 +3,7 @@ import { api } from "../api";
 import { useI18n, type TFn } from "../i18n";
 import { useApi, useStatus } from "../state";
 import type { DemoRounds, DifficultyResp, MapInfo, ModeInfo, Profile, ScenarioItem } from "../types";
-import { ActionButton, Badge, Empty, Field, fmtNum, fmtTime, KV, Load, PageHeader, Panel, ResultBadge } from "../components/ui";
+import { ActionButton, Badge, Empty, Field, fmtNum, fmtTime, fmtValue, KV, Load, PageHeader, Panel, ResultBadge } from "../components/ui";
 
 type Kind =
   | { k: "enum"; options: string[] }
@@ -204,7 +204,7 @@ export default function Training() {
                       [t("result"), <ResultBadge result={session.attempt.result} />],
                       [`${t("kills")} / ${t("deaths")}`, `${session.attempt.kills} / ${session.attempt.deaths}`],
                       [t("ttfs_short"), session.attempt.ttfs.length ? session.attempt.ttfs.map((x) => `${fmtNum(x, 3)} s`).join(", ") : "—"],
-                      ...Object.entries(session.attempt.notes ?? {}).map(([k, v]) => [k, <span className="mono">{JSON.stringify(v)}</span>] as [string, ReactElement]),
+                      ...Object.entries(session.attempt.notes ?? {}).map(([k, v]) => [k, <span className="mono">{fmtValue(v)}</span>] as [string, ReactElement]),
                     ]}
                   />
                 ) : (

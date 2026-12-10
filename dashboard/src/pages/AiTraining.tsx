@@ -30,7 +30,7 @@ export default function AiTraining() {
             <Field label={t("ai_epochs")}>
               <input type="number" min={1} value={epochs} onChange={(e) => setEpochs(e.target.value)} />
             </Field>
-            <Field label={t("ai_models")}>
+            <Field group label={t("ai_models")}>
               <div className="row gap">
                 {KINDS.map((k) => (
                   <label key={k} className="check">
@@ -47,7 +47,7 @@ export default function AiTraining() {
               </label>
             </Field>
           </div>
-          <Field label={t("ai_val_demo")} hint={t("ai_val_auto")}>
+          <Field group label={t("ai_val_demo")} hint={t("ai_val_auto")}>
             <div className="check-list">
               {(demos.data ?? []).length === 0 && <span className="muted small">{t("dm_empty")}</span>}
               {(demos.data ?? []).map((d) => (
@@ -142,7 +142,7 @@ export default function AiTraining() {
             </Panel>
             <Panel title={t("ai_pretrained")}>
               <p className="small muted">{t("ai_pretrained_note")}</p>
-              {m.pretrained.length === 0 ? <Empty>{t("ai_pretrained_empty")}</Empty> : m.pretrained.map((v) => <ModelCard key={v.version} v={v} />)}
+              {m.pretrained.length === 0 ? <Empty>{t("ai_pretrained_empty")}</Empty> : m.pretrained.map((v) => <ModelCard key={v.version} v={v} active={!m.registry.active?.[v.map]} onActivated={models.reload} />)}
             </Panel>
           </>
         )}
@@ -166,7 +166,7 @@ function ModelCard({ v, active, onActivated }: { v: ModelVersion; active?: boole
           {v.created && <span className="muted small">{fmtTime(v.created, lang)}</span>}
         </div>
         {onActivated && !active && (
-          <ActionButton small onRun={() => api.post("/api/models/activate", undefined, { map: v.map, version: v.version })} ok={t("ai_activated", { v: v.version })} after={onActivated}>
+          <ActionButton small onRun={() => api.post("/api/models/activate", undefined, { map: v.map, version: v.pretrained ? "pretrained" : v.version })} ok={t("ai_activated", { v: v.version })} after={onActivated}>
             {t("ai_activate")}
           </ActionButton>
         )}

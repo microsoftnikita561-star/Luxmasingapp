@@ -76,6 +76,7 @@ class SimPlayer:
     cooldown: float = 0.0
     plant_t: float = 0.0
     defuse_t: float = 0.0
+    last_area: object = None
     step_t: float = 0.0
     kills: int = 0
     shots: int = 0
@@ -213,11 +214,21 @@ class SimWorld:
             st.vel = Vec3(st.vel.x + dv.x, st.vel.y + dv.y, 0)
             newpos = st.pos + st.vel * DT
             ar = self.mk.area_at(newpos, strict=True)
-            if ar is not None:
+            if ar is None:
+                # Nav areas often have small seams (steps, ledges, drops) between
+                # connected areas: allow crossing a gap of up to ~40 u towards the
+                # current area's neighbours, as a player walking over it would.
+                cur = self.mk.area_at(st.pos, strict=True) or p.last_area
+                cand = self.mk.area_at(newpos)
+                nb = {b for b, _ in self.mk.edges.get(cur.id, ())} if cur is not None else set()
+                if cand is not None and (cand is cur or cand.id in nb) and cand.contains2d(newpos, pad=40.0):
+                    st.pos = Vec3(newpos.x, newpos.y, st.pos.z)
+                else:
+                    st.vel = Vec3()
+            else:
                 newpos = Vec3(newpos.x, newpos.y, ar.center.z if abs(ar.center.z - st.pos.z) < 70 else st.pos.z)
                 st.pos = newpos
-            else:
-                st.vel = Vec3()
+                p.last_area = ar
             st.place = self.mk.place_of(st.pos)
             sp = st.vel.length2d()
             p.step_t += DT

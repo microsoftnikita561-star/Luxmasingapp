@@ -306,6 +306,8 @@ class Observation:
     bomb_pos_known: Vec3 | None
     smokes: list[Smoke]
     killfeed: list[dict[str, Any]]
+    # Terrorists see a dropped bomb on their radar (public to the T side only).
+    bomb_dropped_pos: Vec3 | None = None
 
 
 @dataclass(slots=True)

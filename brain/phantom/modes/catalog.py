@@ -103,7 +103,7 @@ class DynamicPrefire(Mode):
 
     def next_attempt(self, ctx: ModeContext) -> AttemptSpec:
         sites = sorted(ctx.mk.bombsites)
-        site = ctx.settings.get("site") or ctx.rng.choice(sites)
+        site = (ctx.settings.get("site") if ctx.settings.get("site") not in (None, "", "random") else None) or ctx.rng.choice(sites)
         n = int(ctx.settings.get("bots", ctx.rng.randint(2, 4)))
         places = ctx.site_places(site)
         # rank defensive spots by CT popularity from demos
@@ -180,7 +180,7 @@ class Retake(Mode):
     def next_attempt(self, ctx: ModeContext) -> AttemptSpec:
         fmt = ctx.settings.get("format", "1v2")
         n_ct, n_t = FORMATS[fmt]
-        site = ctx.settings.get("site") or ctx.rng.choice(sorted(ctx.mk.bombsites))
+        site = (ctx.settings.get("site") if ctx.settings.get("site") not in (None, "", "random") else None) or ctx.rng.choice(sorted(ctx.mk.bombsites))
         sp = ctx.site_places(site)
         g = ctx.place_graph()
         # CTs come from the CT-popular neighbours of the site, Ts hold in/around it
@@ -265,7 +265,7 @@ class SiteDefense(Mode):
     params = {"site": "A|B|random", "attackers": "3-5", "teammates": "0-2"}
 
     def next_attempt(self, ctx: ModeContext) -> AttemptSpec:
-        site = ctx.settings.get("site") or ctx.rng.choice(sorted(ctx.mk.bombsites))
+        site = (ctx.settings.get("site") if ctx.settings.get("site") not in (None, "", "random") else None) or ctx.rng.choice(sorted(ctx.mk.bombsites))
         n_t = int(ctx.settings.get("attackers", ctx.rng.randint(3, 5)))
         n_m = int(ctx.settings.get("teammates", 0))
         sp = ctx.site_places(site)

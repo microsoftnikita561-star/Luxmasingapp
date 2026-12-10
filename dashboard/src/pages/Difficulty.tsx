@@ -47,7 +47,7 @@ export default function Difficulty() {
                         </td>
                         {COLS.map(([k]) => (
                           <td key={k} className="mono">
-                            {typeof l[k] === "number" ? fmtNum(l[k] as number, 3) : "—"}
+                            {typeof l[k] === "number" ? (l[k] as number).toFixed(k === "rating" ? 0 : 3) : "—"}
                           </td>
                         ))}
                       </tr>
@@ -58,7 +58,7 @@ export default function Difficulty() {
                       </td>
                       {COLS.map(([k]) => (
                         <td key={k} className="mono">
-                          {typeof data.current_adaptive_level[k] === "number" ? fmtNum(data.current_adaptive_level[k] as number, 3) : "—"}
+                          {typeof data.current_adaptive_level[k] === "number" ? (data.current_adaptive_level[k] as number).toFixed(k === "rating" ? 0 : 3) : "—"}
                         </td>
                       ))}
                     </tr>

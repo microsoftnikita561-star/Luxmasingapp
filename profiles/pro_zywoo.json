@@ -2,7 +2,7 @@
   "id": "pro_zywoo",
   "name": "ZywOo (demo-derived)",
   "provenance": "demo_derived",
-  "description": "Шаблон для профиля, основанного на демках ZywOo. Пока НЕ обучен: используются нейтральные значения по умолчанию. Запустите `train.bat --fit-profile ZywOo` с демками, где играет ZywOo.",
+  "description": "Подогнан по 1 демк(ам): 6 параметров измерено, 1 не хватило данных (см. evidence). Остальное — значения по умолчанию.",
   "reference_player": "ZywOo",
   "aim": {
     "fitts_a": 0.045,
@@ -152,6 +152,6 @@
       "tau_s": 0.20293653287031937,
       "n": 17
     },
-    "note": "time_to_first_shot includes aiming; run `phantom calibrate` to set reaction.* so that simulated time-to-first-shot matches this distribution"
+    "note": "time_to_first_shot includes aiming; run `python -m phantom.tools.calibrate` to set reaction.* so that simulated time-to-first-shot matches this distribution"
   }
 }

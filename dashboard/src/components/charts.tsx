@@ -1,5 +1,5 @@
 // Small dependency-free SVG charts. They only plot the points they are given.
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 export const SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05"]; // fixed categorical order (dark-surface steps)
 
@@ -34,6 +34,11 @@ function Legend({ items }: { items: string[] }) {
 }
 
 const W = 640;
+
+/** Keep the tooltip inside the chart: anchor it left/centre/right depending on position. */
+function tipStyle(f: number): React.CSSProperties {
+  return { left: `${f * 100}%`, transform: f > 0.7 ? "translateX(calc(-100% - 8px))" : f < 0.3 ? "translateX(8px)" : "translateX(-50%)" };
+}
 const M = { l: 48, r: 16, t: 12, b: 28 };
 
 /** Multi-series line chart over a numeric (e.g. time) x axis with a crosshair tooltip. */
@@ -49,7 +54,7 @@ export function LineChart(props: {
   const ref = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const all = props.series.flatMap((s) => s.points);
-  const xs = useMemo(() => Array.from(new Set(all.map((p) => p.x))).sort((a, b) => a - b), [all]);
+  const xs = Array.from(new Set(all.map((p) => p.x))).sort((a, b) => a - b);
   if (!all.length) return null;
   let x0 = Math.min(...all.map((p) => p.x));
   let x1 = Math.max(...all.map((p) => p.x));
@@ -70,7 +75,16 @@ export function LineChart(props: {
   const sx = (x: number) => M.l + ((x - x0) / (x1 - x0)) * (W - M.l - M.r);
   const sy = (y: number) => M.t + (1 - (y - y0) / (y1 - y0)) * (H - M.t - M.b);
   const yt = niceTicks(y0, y1);
-  const xt = xs.length <= 6 ? xs : [xs[0], xs[Math.floor(xs.length / 2)], xs[xs.length - 1]];
+  // x tick labels: keep only labels at least ~110 units apart so they never collide
+  const xt: number[] = [];
+  for (const x of xs) {
+    if (!xt.length || sx(x) - sx(xt[xt.length - 1]) >= 110) xt.push(x);
+  }
+  if (xs.length > 1 && xt[xt.length - 1] !== xs[xs.length - 1]) {
+    const close = sx(xs[xs.length - 1]) - sx(xt[xt.length - 1]) < 110;
+    if (!close) xt.push(xs[xs.length - 1]);
+    else if (xt.length > 1) xt.splice(xt.length - 1, 1, xs[xs.length - 1]);
+  }
 
   const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const r = ref.current?.getBoundingClientRect();
@@ -91,7 +105,7 @@ export function LineChart(props: {
         <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={props.title} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
           {yt.map((v) => (
             <g key={v}>
-              <line x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} className="grid" />
+              <line x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} className="chart-grid" />
               <text x={M.l - 6} y={sy(v)} className="tick" textAnchor="end" dominantBaseline="middle">
                 {props.yFormat(v)}
               </text>
@@ -118,7 +132,7 @@ export function LineChart(props: {
           {hx !== null && <line x1={sx(hx)} x2={sx(hx)} y1={M.t} y2={H - M.b} className="crosshair" />}
         </svg>
         {hx !== null && (
-          <div className="tooltip" style={{ left: `${(sx(hx) / W) * 100}%` }}>
+          <div className="tooltip" style={tipStyle(sx(hx) / W)}>
             <div className="tooltip-title">{props.xFormat(hx)}</div>
             {props.series.map((s, i) => {
               const p = s.points.find((q) => q.x === hx);
@@ -162,7 +176,7 @@ export function StackedBars(props: {
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={props.title} onMouseLeave={() => setHover(null)}>
           {yt.map((v) => (
             <g key={v}>
-              <line x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} className="grid" />
+              <line x1={M.l} x2={W - M.r} y1={sy(v)} y2={sy(v)} className="chart-grid" />
               <text x={M.l - 6} y={sy(v)} className="tick" textAnchor="end" dominantBaseline="middle">
                 {v}
               </text>
@@ -193,7 +207,7 @@ export function StackedBars(props: {
           })}
         </svg>
         {hover !== null && (
-          <div className="tooltip" style={{ left: `${((M.l + band * hover + band / 2) / W) * 100}%` }}>
+          <div className="tooltip" style={tipStyle((M.l + band * hover + band / 2) / W)}>
             <div className="tooltip-title">{props.buckets[hover]}</div>
             {props.stacks.map((s, k) => (
               <div key={s.label} className="tooltip-row">

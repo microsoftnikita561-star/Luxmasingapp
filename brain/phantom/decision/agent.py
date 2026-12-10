@@ -69,6 +69,10 @@ class BotAgent:
         self.goal: Vec3 | None = None
         self.path: list[Vec3] = []
         self.path_goal: Vec3 | None = None
+        self._stuck_ref: tuple[Vec3, float] | None = None
+        self._stuck_n = 0
+        self._unstick_until = 0.0
+        self._unstick_side = 1
         self.next_decision = 0.0
         self._exposure: dict[int, float] = {}
         self._noticed: dict[int, float] = {}  # enemy -> time noticed
@@ -395,6 +399,12 @@ class BotAgent:
                     opts.append(Option("plant", compose(0.95, linear(ratio, 0.3, 1.0) * 0.5 + 0.5), me.pos))
                 elif site_c is not None:
                     opts.append(Option("carry_bomb", compose(0.7, inverse(time_left, 10, 60) * 0.5 + 0.5), site_c))
+            if obs.bomb_dropped_pos is not None:
+                # nearest living T goes for it; the others keep their jobs
+                mates = [t for t in obs.teammates if t.alive and t.slot != me.slot]
+                d_me = me.pos.dist(obs.bomb_dropped_pos)
+                if all(t.pos.dist(obs.bomb_dropped_pos) >= d_me for t in mates):
+                    opts.append(Option("fetch_bomb", compose(0.9, inverse(d_me, 400, 3000) * 0.4 + 0.6), obs.bomb_dropped_pos))
             if obs.bomb_planted and obs.bomb_pos_known is not None:
                 opts.append(Option("guard_bomb", compose(0.85, 1.0 - 0.4 * st.aggression), obs.bomb_pos_known))
         if me.team == Team.CT and obs.bomb_planted:
@@ -486,6 +496,7 @@ class BotAgent:
                 cmd.move_speed = "walk" if (threat_close and self.rng.random() < st.walk_near_enemy) else "run"
                 if self.state in ("hold",) and not arrive:
                     cmd.move_speed = "run"
+        self._unstick(me, cmd, now)
         if now < self._stop_until:
             cmd.move_speed = "stop"
             cmd.move_to = None
@@ -493,6 +504,34 @@ class BotAgent:
         if me.clip >= 0 and me.reserve > 0 and not self.mem.tracks and self._needs_reload(me):
             cmd.reload = True
         self._gaze(obs, mk, cmd, now, dt)
+
+    def _unstick(self, me, cmd: BotCommand, now: float) -> None:
+        """Own-position progress check: a person who walks into a ledge or a
+        door frame notices and corrects.  1 s without progress -> re-path;
+        again -> jump with a sidestep; again -> skip the waypoint."""
+        moving = cmd.move_to is not None and cmd.move_speed in ("run", "walk")
+        if not moving:
+            self._stuck_ref, self._stuck_n = None, 0
+            return
+        if self._stuck_ref is None or now - self._stuck_ref[1] > 1.0:
+            if self._stuck_ref is not None and me.pos.dist2d(self._stuck_ref[0]) < 16.0:
+                self._stuck_n += 1
+                if self._stuck_n == 1:
+                    self.path = []
+                elif self._stuck_n == 2:
+                    self._unstick_until = now + 0.4
+                    self._unstick_side = self.rng.choice([-1, 1])
+                elif self.path:
+                    self.path.pop(0)
+                    self._stuck_n = 0
+            elif self._stuck_ref is not None:
+                self._stuck_n = 0
+            self._stuck_ref = (me.pos, now)
+        if now < self._unstick_until and cmd.move_to is not None:
+            yaw = math.atan2(cmd.move_to.y - me.pos.y, cmd.move_to.x - me.pos.x) + self._unstick_side * math.pi / 2
+            cmd.move_to = Vec3(me.pos.x + 60 * math.cos(yaw), me.pos.y + 60 * math.sin(yaw), me.pos.z)
+            cmd.jump = True
+            cmd.debug_state = "unstick"
 
     def _hold_micro(self, cmd: BotCommand, now: float) -> None:
         """Holding still is never perfectly still: small shifts and re-checks."""

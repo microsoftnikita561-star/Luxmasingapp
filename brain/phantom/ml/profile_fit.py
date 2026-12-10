@@ -82,13 +82,15 @@ def fit_profile(cfg: Config, player: str, map_name: str | None = None, pid: str 
     prof.provenance = "demo_derived"
     prof.reference_player = player
     prof.name = f"{player} (demo-derived)"
+    prof.description = (f"Подогнан по {len(demos)} демк(ам): {len(fitted)} параметров измерено, "
+                        f"{len(not_fitted)} не хватило данных (см. evidence). Остальное — значения по умолчанию.")
     prof.evidence = {
         "demos": sorted(demos), "maps": sorted({m for m, _, _ in matches}), "fitted": fitted,
         "matched_players": [{"steamid": sid, "name": d["name"], "map": m} for m, sid, d in matches],
         "identity_note": "matched by in-demo player name; verify the steamid belongs to the intended player",
         "not_fitted": not_fitted + ([] if ttfs else ["reaction.*"]),
         "time_to_first_shot_fit": ttfs,
-        "note": "time_to_first_shot includes aiming; run `phantom calibrate` to set reaction.* so that "
+        "note": "time_to_first_shot includes aiming; run `python -m phantom.tools.calibrate` to set reaction.* so that "
                 "simulated time-to-first-shot matches this distribution",
     }
     store.save(prof)

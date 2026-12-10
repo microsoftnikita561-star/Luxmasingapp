@@ -28,6 +28,8 @@ cd brain && python -m pytest -q tests            # все тесты (~1 мин)
 python -m phantom.tools.benchmark --rounds 100 [--prior] [--holdout <demo_id>]
 python -m phantom.ml.pipeline run|status|compare|fit-profile
 python -m phantom.sim.fake_plugin --seconds 60    # эмулятор плагина против запущенного мозга
+python -m phantom.tools.calibrate --map de_mirage  # калибровка реакции по TTFS из демок
+python -m phantom.tools.blind_test export --humans <demo_id> --bots <recording.jsonl|sim>
 dotnet build server-plugin/PhantomAI.Plugin -c Release
 cd dashboard && npm run build
 ```
