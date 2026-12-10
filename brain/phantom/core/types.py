@@ -141,6 +141,31 @@ class WorldState:
     smokes: list[Smoke] = field(default_factory=list)
     events: list[GameEvent] = field(default_factory=list)
 
+    def to_json(self) -> dict[str, Any]:
+        """Same wire format as the plugin's SnapshotBuilder (used by test harnesses)."""
+        r = self.round
+        bomb: dict[str, Any] = {"state": r.bomb_state}
+        if r.bomb_pos is not None:
+            bomb["pos"] = r.bomb_pos.to_list()
+        if r.bomb_site:
+            bomb["site"] = r.bomb_site
+        return {
+            "type": "snapshot", "tick": self.tick, "time": self.time, "map": self.map_name,
+            "round": {"phase": r.phase, "time_left": r.time_left, "number": r.number, "score_t": r.score_t,
+                      "score_ct": r.score_ct, "bomb": bomb},
+            "players": [{
+                "slot": p.slot, "name": p.name, "is_bot": p.is_bot, "team": int(p.team), "alive": p.alive,
+                "pos": p.pos.to_list(), "vel": p.vel.to_list(), "pitch": p.pitch, "yaw": p.yaw,
+                "eye_height": p.eye_height, "health": p.health, "armor": p.armor, "helmet": p.helmet,
+                "weapon": p.weapon, "clip": p.clip, "reserve": p.reserve, "money": p.money, "flash": p.flash,
+                "ducking": p.ducking, "scoped": p.scoped, "place": p.place, "has_bomb": p.has_bomb,
+                "has_defuser": p.has_defuser, "weapons": list(p.weapons)} for p in self.players.values()],
+            "visibility": [[a, b, m] for (a, b), m in self.visibility.items()],
+            "smokes": [{"pos": s.pos.to_list(), "started": s.started} for s in self.smokes],
+            "events": [{"type": e.type, "tick": e.tick, **{k: v for k, v in e.data.items() if k not in ("type", "tick")}}
+                       for e in self.events],
+        }
+
     @staticmethod
     def from_json(d: dict[str, Any]) -> "WorldState":
         r = d.get("round", {})
@@ -305,6 +330,18 @@ class BotCommand:
     buy: list[str] = field(default_factory=list)
     say_team: str | None = None
     debug_state: str = ""
+
+    @staticmethod
+    def from_json(d: dict[str, Any]) -> "BotCommand":
+        btn = set(d.get("buttons", []))
+        ang = d.get("angles")
+        return BotCommand(
+            slot=int(d["slot"]), move_to=Vec3.of(d["move_to"]) if d.get("move_to") else None,
+            move_speed=str(d.get("speed", "run")), pitch=float(ang[0]) if ang else None, yaw=float(ang[1]) if ang else None,
+            fire="fire" in btn, alt_fire="alt_fire" in btn, jump="jump" in btn, crouch="crouch" in btn,
+            reload="reload" in btn, use="use" in btn, weapon_slot=d.get("weapon_slot"), buy=list(d.get("buy", [])),
+            say_team=d.get("say_team"), debug_state=str(d.get("state", "")),
+        )
 
     def to_json(self) -> dict[str, Any]:
         d: dict[str, Any] = {"slot": self.slot, "speed": self.move_speed, "state": self.debug_state}

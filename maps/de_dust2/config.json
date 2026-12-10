@@ -1,0 +1,9 @@
+{
+ "map": "de_dust2",
+ "display_name": "Dust II",
+ "priority": 2,
+ "status": "nav_imported",
+ "nav_source": "awpy-data 2000952 (.nav + env_cs_place callouts)",
+ "notes": "Coordinates come only from nav.json (awpy-data / in-game export) and demos; nothing hand-entered.",
+ "has_in_game_export": false
+}

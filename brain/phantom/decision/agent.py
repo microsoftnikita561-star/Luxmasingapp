@@ -86,6 +86,9 @@ class BotAgent:
         self._glance_target: Vec3 | None = None
         self._last_t: float | None = None
         self._crouch_hold = False
+        self._round_t0: float | None = None
+        self.diverged = False
+        self.divergence_reason = ""
         self.debug = AgentDebug()
         self.measure: dict[str, list[float]] = {"reaction": [], "first_shot_err": []}
 
@@ -103,6 +106,9 @@ class BotAgent:
         self._engaged = None
         self._hold_yaw = None
         self.next_decision = 0.0
+        self._round_t0 = None
+        self.diverged = False
+        self.divergence_reason = ""
 
     def on_death(self) -> None:
         self.cog.on_death()
@@ -256,7 +262,55 @@ class BotAgent:
         return self.rng.randint(6, 14)
 
     # ------------------------------------------------------------- tactical
+    def _replay(self, obs: Observation, now: float) -> bool:
+        """Follow a recorded route while the match still looks like the recording."""
+        a = self.assignment
+        if a is None or not a.route or self.diverged:
+            return False
+        if self._round_t0 is None:
+            self._round_t0 = now
+        el = now - self._round_t0
+        reason = ""
+        if obs.damage:
+            reason = "took damage"
+        elif any(e.slot in self._noticed for e in obs.seen):
+            reason = "enemy contact"
+        elif self.mem.tracks:
+            reason = "new information (radar/comms/sound)"
+        else:
+            # where should we be now according to the recording?
+            pts = a.route
+            target = pts[-1][1]
+            for t, p in pts:
+                if t >= el:
+                    target = p
+                    break
+            if obs.me.pos.dist2d(target) > 450:
+                reason = "fell behind the recorded route"
+        if reason:
+            self.diverged = True
+            self.divergence_reason = reason
+            self.goal = None
+            return False
+        nxt = a.route[-1][1]
+        for t, p in a.route:
+            if t >= el + 0.75:
+                nxt = p
+                break
+        self.state = "replay"
+        self.goal = nxt
+        return True
+
     def _tactical(self, obs: Observation, mk: MapKnowledge | None, now: float) -> None:
+        if self._replay(obs, now):
+            return
+        if self.assignment is not None and self.assignment.start_delay > 0:
+            if self._round_t0 is None:
+                self._round_t0 = now
+            if now - self._round_t0 < self.assignment.start_delay and not obs.damage and not self.mem.tracks:
+                self.state = "wait"
+                self.goal = obs.me.pos
+                return
         trigger = bool(obs.damage) or (self.goal is None)
         if now < self.next_decision and not trigger:
             return
@@ -422,7 +476,9 @@ class BotAgent:
             while self.path and me.pos.dist2d(self.path[0]) < 48:
                 self.path.pop(0)
             arrive = not self.path or me.pos.dist2d(goal) < 72
-            if arrive and self.state in ("hold", "guard_bomb", "follow_plan"):
+            if self.state == "wait":
+                cmd.move_speed = "stop"
+            elif arrive and self.state in ("hold", "guard_bomb", "follow_plan"):
                 self._hold_micro(cmd, now)
             else:
                 cmd.move_to = self.path[0] if self.path else goal
@@ -484,7 +540,9 @@ class BotAgent:
                 target = g
         # 4) holding: look toward the assigned hold place; moving: look ahead
         if target is None:
-            if self.state == "hold" and self.assignment is not None and mk is not None:
+            if self.state in ("hold", "wait") and self.assignment is not None and self.assignment.hold_pos_look is not None:
+                target = self.assignment.hold_pos_look
+            elif self.state == "hold" and self.assignment is not None and mk is not None:
                 if self._hold_yaw is None:
                     hp = pick_pos_in_place(mk, self.assignment.hold_place, self.rng, me.pos)
                     if hp is not None and hp.dist(me.pos) > 100:

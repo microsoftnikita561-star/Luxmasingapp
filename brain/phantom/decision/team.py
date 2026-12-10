@@ -29,6 +29,12 @@ class Assignment:
     final_pos: Vec3 | None
     hold_place: str  # where to look when holding
     go_time: float  # round time_left at which to start the execute leg
+    # Recorded route (seconds since round start, position) for demo replay.
+    # The bot follows it while the situation matches the recording and
+    # switches to autonomous decisions as soon as it diverges.
+    route: list[tuple[float, Vec3]] | None = None
+    hold_pos_look: Vec3 | None = None  # explicit point to aim at while holding (scenario modes)
+    start_delay: float = 0.0  # seconds after round start before leaving the start position
 
 
 @dataclass

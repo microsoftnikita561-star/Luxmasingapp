@@ -1,0 +1,11 @@
+{
+  "name": "Mirage: A hold vs Palace + Ramp",
+  "map": "de_mirage",
+  "zone": "BombsiteA",
+  "time_limit": 35,
+  "players": [
+    {"role": "user", "team": "CT", "place": "BombsiteA"},
+    {"role": "bot", "team": "T", "place": "PalaceInterior", "goal_place": "BombsiteA", "delay": 2.0},
+    {"role": "bot", "team": "T", "place": "TRamp", "goal_place": "BombsiteA", "delay": 3.5}
+  ]
+}

@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from ..core.types import BotCommand, Team, WorldState
 from ..decision.agent import BotAgent
-from ..decision.team import TeamStrategist
+from ..decision.team import Assignment, TeamStrategist
 from ..difficulty.levels import LEVELS, Level
 from ..maps.knowledge import MapKnowledge
 from ..memory.memory import OpponentModel, TeamComms
@@ -76,6 +76,9 @@ class BrainRuntime:
         self._phase = ""
         self.controlled: set[int] = set()
         self.team_plans: dict[str, dict] = {}
+        # Scenario modes give explicit per-bot directives instead of team plans.
+        self.directives: dict[int, "Assignment"] = {}
+        self.use_team_plans = True
 
     # --------------------------------------------------------------- config
     def set_bot(self, spec: BotSpec) -> None:
@@ -98,7 +101,21 @@ class BrainRuntime:
         return self.strategists[team]
 
     # ----------------------------------------------------------------- step
+    def begin_attempt(self, directives: dict[int, "Assignment"]) -> None:
+        """Start a new scenario attempt without a game round restart."""
+        self.directives = dict(directives)
+        if self.prior is not None:
+            self.prior.reset()
+        for slot, agent in self.agents.items():
+            agent.on_round_start(self.directives.get(slot))
+
     def _on_round_start(self, world: WorldState) -> None:
+        if self.prior is not None:
+            self.prior.reset()
+        if not self.use_team_plans:
+            for s, agent in self.agents.items():
+                agent.on_round_start(self.directives.get(s))
+            return
         for team in (Team.T, Team.CT):
             members = {
                 s: (p.pos, vars(self.agents[s].profile.style))
@@ -125,7 +142,8 @@ class BrainRuntime:
                 "reasons": plan.reasons if plan else {},
             }
             for s in members:
-                self.agents[s].on_round_start(plan.assignments.get(s) if plan else None)
+                a = self.directives.get(s) or (plan.assignments.get(s) if plan else None)
+                self.agents[s].on_round_start(a)
 
     def step(self, world: WorldState) -> list[BotCommand]:
         t0 = time.perf_counter()

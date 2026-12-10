@@ -216,7 +216,7 @@ class ObservationBuilder:
         for ev in world.events:
             kind = ev.type
             if kind not in ("footstep", "jump", "land", "weapon_fire", "reload", "bomb_beep",
-                            "defuse", "plant", "grenade_bounce"):
+                            "defuse", "plant", "grenade_bounce", "sound"):
                 continue
             src_slot = ev.data.get("slot")
             if src_slot == me.slot:
@@ -228,7 +228,8 @@ class ObservationBuilder:
             key = kind
             if kind == "weapon_fire" and ev.data.get("weapon") in SILENCED:
                 key = "weapon_fire_silenced"
-            rng = self.cfg.hearing.get(key, 0.0)
+            # Prefer the game's own audible radius (EventPlayerSound.Radius) when present.
+            rng = float(ev.data["radius"]) if ev.data.get("radius") else self.cfg.hearing.get(key, 0.0)
             d = me.eye.dist(src)
             if d > rng:
                 continue
