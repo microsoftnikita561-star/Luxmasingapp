@@ -1,0 +1,483 @@
+{
+ "demos": [
+  "6eb6fdc165673087",
+  "a5faf371fc16869a",
+  "8da81ba2cfa29e3d"
+ ],
+ "place_popularity": {
+  "T": {
+   "TSpawn": 0.1316,
+   "PalaceAlley": 0.0997,
+   "TopofMid": 0.0954,
+   "PalaceInterior": 0.084,
+   "SideAlley": 0.0832,
+   "BombsiteA": 0.0706,
+   "BackAlley": 0.0668,
+   "Apartments": 0.066,
+   "Underpass": 0.0447,
+   "Middle": 0.0425,
+   "House": 0.0398,
+   "CTSpawn": 0.0372,
+   "BombsiteB": 0.0338,
+   "TRamp": 0.0319,
+   "Catwalk": 0.0291,
+   "Jungle": 0.0104,
+   "Shop": 0.0084,
+   "Connector": 0.0069,
+   "Ladder": 0.0051,
+   "SnipersNest": 0.0043,
+   "Truck": 0.0037,
+   "Stairs": 0.0035,
+   "Scaffolding": 0.0014
+  },
+  "CT": {
+   "CTSpawn": 0.2498,
+   "BombsiteA": 0.1905,
+   "BombsiteB": 0.1176,
+   "Catwalk": 0.0515,
+   "SnipersNest": 0.0431,
+   "Apartments": 0.0417,
+   "Shop": 0.0372,
+   "Connector": 0.0352,
+   "Truck": 0.034,
+   "PalaceInterior": 0.0319,
+   "Jungle": 0.0307,
+   "Middle": 0.0296,
+   "Stairs": 0.0264,
+   "Underpass": 0.0216,
+   "Ladder": 0.0143,
+   "TopofMid": 0.011,
+   "PalaceAlley": 0.0093,
+   "TSpawn": 0.0064,
+   "SideAlley": 0.0057,
+   "TRamp": 0.0055,
+   "Scaffolding": 0.0044,
+   "BackAlley": 0.0019,
+   "House": 0.0009
+  }
+ },
+ "place_popularity_by_phase": {
+  "T": {
+   "0-20s": {
+    "TSpawn": 0.2145,
+    "SideAlley": 0.1453,
+    "PalaceAlley": 0.1131,
+    "TopofMid": 0.0964,
+    "BackAlley": 0.0822,
+    "CTSpawn": 0.0648,
+    "PalaceInterior": 0.0643,
+    "House": 0.054,
+    "BombsiteA": 0.0393,
+    "Underpass": 0.0277,
+    "TRamp": 0.0273,
+    "Middle": 0.0155,
+    "Apartments": 0.0154,
+    "Catwalk": 0.0144,
+    "BombsiteB": 0.0109,
+    "Shop": 0.0047,
+    "Jungle": 0.004,
+    "Stairs": 0.0032,
+    "Connector": 0.001,
+    "Scaffolding": 0.001,
+    "SnipersNest": 0.0007,
+    "Truck": 0.0003
+   },
+   "20-45s": {
+    "TSpawn": 0.1462,
+    "PalaceAlley": 0.129,
+    "TopofMid": 0.1175,
+    "PalaceInterior": 0.0985,
+    "SideAlley": 0.074,
+    "BombsiteA": 0.0684,
+    "Apartments": 0.0656,
+    "Underpass": 0.0505,
+    "Middle": 0.0491,
+    "TRamp": 0.0413,
+    "BackAlley": 0.0373,
+    "BombsiteB": 0.0287,
+    "House": 0.0276,
+    "Catwalk": 0.0257,
+    "CTSpawn": 0.0183,
+    "Jungle": 0.0045,
+    "Connector": 0.0043,
+    "SnipersNest": 0.0031,
+    "Shop": 0.0031,
+    "Scaffolding": 0.0026,
+    "Truck": 0.0023,
+    "Ladder": 0.0019,
+    "Stairs": 0.0006
+   },
+   "45-75s": {
+    "TopofMid": 0.1044,
+    "BombsiteA": 0.0848,
+    "Apartments": 0.0832,
+    "PalaceInterior": 0.0808,
+    "Middle": 0.0781,
+    "TSpawn": 0.0636,
+    "PalaceAlley": 0.0621,
+    "BackAlley": 0.0613,
+    "SideAlley": 0.0568,
+    "Catwalk": 0.055,
+    "Underpass": 0.0445,
+    "BombsiteB": 0.0426,
+    "CTSpawn": 0.0419,
+    "House": 0.0393,
+    "TRamp": 0.0285,
+    "Shop": 0.0163,
+    "Connector": 0.0149,
+    "SnipersNest": 0.0111,
+    "Ladder": 0.0089,
+    "Jungle": 0.0085,
+    "Stairs": 0.0077,
+    "Truck": 0.005,
+    "Scaffolding": 0.0008
+   },
+   "75s+": {
+    "Apartments": 0.1239,
+    "BackAlley": 0.1064,
+    "BombsiteA": 0.1054,
+    "PalaceInterior": 0.0916,
+    "PalaceAlley": 0.0718,
+    "BombsiteB": 0.0683,
+    "TSpawn": 0.0621,
+    "Underpass": 0.0605,
+    "House": 0.0415,
+    "TopofMid": 0.0396,
+    "SideAlley": 0.0376,
+    "Jungle": 0.0343,
+    "TRamp": 0.0257,
+    "Middle": 0.0255,
+    "Catwalk": 0.0246,
+    "CTSpawn": 0.024,
+    "Ladder": 0.0145,
+    "Shop": 0.0142,
+    "Connector": 0.0108,
+    "Truck": 0.0098,
+    "Stairs": 0.0039,
+    "SnipersNest": 0.0032,
+    "Scaffolding": 0.0007
+   }
+  },
+  "CT": {
+   "0-20s": {
+    "CTSpawn": 0.4567,
+    "BombsiteA": 0.1586,
+    "BombsiteB": 0.0714,
+    "Middle": 0.032,
+    "SnipersNest": 0.0297,
+    "Underpass": 0.0294,
+    "Catwalk": 0.0281,
+    "Apartments": 0.0271,
+    "PalaceInterior": 0.0201,
+    "Shop": 0.0196,
+    "PalaceAlley": 0.0186,
+    "Connector": 0.0168,
+    "Stairs": 0.0157,
+    "Truck": 0.0142,
+    "Jungle": 0.0126,
+    "TopofMid": 0.0093,
+    "BackAlley": 0.0078,
+    "Scaffolding": 0.0078,
+    "TSpawn": 0.0069,
+    "SideAlley": 0.0055,
+    "TRamp": 0.0051,
+    "House": 0.0037,
+    "Ladder": 0.0034
+   },
+   "20-45s": {
+    "CTSpawn": 0.3005,
+    "BombsiteA": 0.2109,
+    "BombsiteB": 0.0929,
+    "Catwalk": 0.0482,
+    "SnipersNest": 0.045,
+    "Connector": 0.0424,
+    "Apartments": 0.0402,
+    "Shop": 0.0372,
+    "Truck": 0.036,
+    "PalaceInterior": 0.0303,
+    "Stairs": 0.0294,
+    "Jungle": 0.0249,
+    "Middle": 0.0159,
+    "Underpass": 0.011,
+    "TSpawn": 0.0089,
+    "Ladder": 0.0086,
+    "PalaceAlley": 0.0066,
+    "Scaffolding": 0.0055,
+    "TopofMid": 0.0029,
+    "TRamp": 0.0026,
+    "SideAlley": 0.0002
+   },
+   "45-75s": {
+    "BombsiteA": 0.1962,
+    "CTSpawn": 0.1729,
+    "BombsiteB": 0.123,
+    "Catwalk": 0.0662,
+    "Apartments": 0.061,
+    "Connector": 0.0481,
+    "Truck": 0.0474,
+    "Jungle": 0.044,
+    "PalaceInterior": 0.039,
+    "Shop": 0.0331,
+    "Stairs": 0.0323,
+    "Middle": 0.032,
+    "SnipersNest": 0.0308,
+    "Underpass": 0.0165,
+    "Ladder": 0.0164,
+    "SideAlley": 0.0089,
+    "PalaceAlley": 0.008,
+    "TSpawn": 0.0076,
+    "TRamp": 0.0053,
+    "TopofMid": 0.005,
+    "Scaffolding": 0.0045,
+    "BackAlley": 0.001,
+    "House": 0.0008
+   },
+   "75s+": {
+    "BombsiteA": 0.187,
+    "CTSpawn": 0.1615,
+    "BombsiteB": 0.159,
+    "SnipersNest": 0.0607,
+    "Catwalk": 0.0538,
+    "Shop": 0.051,
+    "Middle": 0.0369,
+    "Apartments": 0.0334,
+    "Jungle": 0.0333,
+    "PalaceInterior": 0.0332,
+    "Truck": 0.0314,
+    "Underpass": 0.0305,
+    "Connector": 0.0281,
+    "Stairs": 0.0245,
+    "TopofMid": 0.0243,
+    "Ladder": 0.0232,
+    "TRamp": 0.0083,
+    "PalaceAlley": 0.0075,
+    "SideAlley": 0.0072,
+    "TSpawn": 0.003,
+    "Scaffolding": 0.0013,
+    "BackAlley": 0.0009,
+    "House": 0.0001
+   }
+  }
+ },
+ "spawns": {
+  "T": [
+   [
+    1136.0,
+    -160.0,
+    -164.0
+   ],
+   [
+    1296.0,
+    32.0,
+    -168.0
+   ],
+   [
+    1296.0,
+    -352.0,
+    -168.0
+   ],
+   [
+    1136.0,
+    32.0,
+    -165.0
+   ],
+   [
+    1136.0,
+    -64.0,
+    -164.0
+   ],
+   [
+    1216.0,
+    -211.0,
+    -164.0
+   ],
+   [
+    1216.0,
+    -307.0,
+    -165.0
+   ],
+   [
+    1136.0,
+    -256.0,
+    -165.0
+   ],
+   [
+    1216.0,
+    -16.0,
+    -164.0
+   ],
+   [
+    1216.0,
+    -115.0,
+    -164.0
+   ],
+   [
+    599.0,
+    -1536.0,
+    -264.0
+   ],
+   [
+    491.0,
+    -1623.0,
+    -257.0
+   ],
+   [
+    1239.0,
+    -176.0,
+    -165.0
+   ],
+   [
+    411.0,
+    -1685.0,
+    -218.0
+   ],
+   [
+    -2337.0,
+    466.0,
+    -168.0
+   ],
+   [
+    -1657.0,
+    59.0,
+    -169.0
+   ],
+   [
+    -1713.0,
+    409.0,
+    -170.0
+   ],
+   [
+    -2247.0,
+    -615.0,
+    -168.0
+   ],
+   [
+    -2070.0,
+    380.0,
+    -160.0
+   ],
+   [
+    31.0,
+    -1924.0,
+    -40.0
+   ],
+   [
+    259.0,
+    -792.0,
+    -163.0
+   ],
+   [
+    -615.0,
+    -400.0,
+    -168.0
+   ],
+   [
+    -455.0,
+    -1968.0,
+    -180.0
+   ],
+   [
+    -940.0,
+    -1395.0,
+    -168.0
+   ]
+  ],
+  "CT": [
+   [
+    -1720.0,
+    -1896.0,
+    -268.0
+   ],
+   [
+    -1776.0,
+    -1976.0,
+    -264.0
+   ],
+   [
+    -1656.0,
+    -1800.0,
+    -267.0
+   ],
+   [
+    -1776.0,
+    -1800.0,
+    -264.0
+   ],
+   [
+    -1656.0,
+    -1976.0,
+    -267.0
+   ],
+   [
+    235.0,
+    -201.0,
+    -168.0
+   ],
+   [
+    -1487.0,
+    -2138.0,
+    -250.0
+   ],
+   [
+    972.0,
+    -1121.0,
+    -263.0
+   ],
+   [
+    1205.0,
+    -853.0,
+    -254.0
+   ],
+   [
+    -1960.0,
+    850.0,
+    -24.0
+   ],
+   [
+    -2182.0,
+    22.0,
+    -168.0
+   ],
+   [
+    -1808.0,
+    -660.0,
+    -168.0
+   ],
+   [
+    -1639.0,
+    -608.0,
+    -168.0
+   ],
+   [
+    -2348.0,
+    -444.0,
+    -168.0
+   ],
+   [
+    -1243.0,
+    -1235.0,
+    -168.0
+   ],
+   [
+    81.0,
+    -1621.0,
+    -169.0
+   ],
+   [
+    -1312.0,
+    -983.0,
+    -168.0
+   ],
+   [
+    -507.0,
+    -1607.0,
+    -40.0
+   ],
+   [
+    -489.0,
+    -1990.0,
+    -180.0
+   ]
+  ]
+ }
+}

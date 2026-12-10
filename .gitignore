@@ -5,6 +5,7 @@ __pycache__/
 !/demos/.gitkeep
 !/demos/README.md
 /models/*
+!/models/pretrained/
 !/models/.gitkeep
 /runtime/
 /logs/
@@ -17,3 +18,4 @@ node_modules/
 .venv/
 /server/
 /build/
+/server-plugin/third_party/

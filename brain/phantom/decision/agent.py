@@ -263,6 +263,22 @@ class BotAgent:
         delay = self.profile.cognition.decision_delay_s * (0.6 + 0.8 * self.rng.random())
         self.next_decision = now + max(0.3, delay * 4.0)
         opts = self._options(obs, mk)
+        if self.prior is not None and mk is not None and not obs.bomb_planted:
+            try:
+                intent = self.prior.predict(obs)
+            except Exception:  # model problems must never stop the bot
+                intent = {}
+            self.debug.target = ",".join(f"{k}:{v:.2f}" for k, v in list(intent.items())[:3])
+            for place, prob in list(intent.items())[:3]:
+                if place == obs.me.place or prob < 0.12:
+                    continue
+                pos = pick_pos_in_place(mk, place, self.rng, obs.me.pos)
+                if pos is None:
+                    continue
+                plan_weight = 0.55 if self.assignment is not None else 1.0
+                # learned human movement intent competes with the scripted plan
+                opts.append(Option("intent", compose(min(1.0, prob * 1.3), plan_weight, obs.me.health / 100.0), pos))
+                break
         if not opts:
             return
         temp = self.level.temperature * (1.3 - 0.6 * self.cog.confidence)

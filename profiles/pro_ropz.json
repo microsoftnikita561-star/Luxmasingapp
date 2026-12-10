@@ -1,11 +1,148 @@
 {
   "id": "pro_ropz",
-  "name": "ropz (template)",
-  "provenance": "template",
-  "reference_player": "ropz",
+  "name": "ropz (demo-derived)",
+  "provenance": "demo_derived",
   "description": "Шаблон для профиля, основанного на демках ropz. Пока НЕ обучен: используются нейтральные значения по умолчанию. Запустите `train.bat --fit-profile ropz` с демками, где играет ropz.",
+  "reference_player": "ropz",
+  "aim": {
+    "fitts_a": 0.045,
+    "fitts_b": 0.055,
+    "target_width_deg": 1.2,
+    "primary_gain": 0.94,
+    "sdn_k": 0.075,
+    "sdn_floor_deg": 0.12,
+    "settle_deg": 0.35,
+    "max_corrections": 3,
+    "inter_submovement_s": 0.035,
+    "pursuit_lag_s": 0.09,
+    "pursuit_gain": 0.85,
+    "tremor_deg": 0.04,
+    "placement_pitch_bias": 0.0
+  },
+  "reaction": {
+    "mu_s": 0.2,
+    "sigma_s": 0.03,
+    "tau_s": 0.06,
+    "min_s": 0.12,
+    "eccentricity_cost_s_per_deg": 0.0025,
+    "hick_b_s": 0.045,
+    "expected_bonus_s": 0.04
+  },
+  "cognition": {
+    "attention_mean": 0.85,
+    "attention_reversion": 0.15,
+    "attention_noise": 0.06,
+    "vigilance_decay_per_min": 0.04,
+    "decision_delay_s": 0.25,
+    "tilt_after_death": 0.06,
+    "confidence_mean": 0.6
+  },
+  "style": {
+    "aggression": 0.4167,
+    "risk": 0.5,
+    "tempo": 0.5,
+    "reposition_rate": 0.2596,
+    "teamplay": 0.6,
+    "lurk": 0.2,
+    "awp_preference": 0.0282,
+    "jiggle_peek": 0.4,
+    "wide_peek": 0.4,
+    "counter_strafe": 0.9205,
+    "crouch_spray": 0.6023,
+    "walk_near_enemy": 0.5159,
+    "preferred_places": {
+      "T:PalaceInterior": 0.2213,
+      "CT:Catwalk": 0.1064,
+      "CT:BombsiteB": 0.0723,
+      "CT:CTSpawn": 0.0689,
+      "CT:Ladder": 0.064,
+      "CT:Underpass": 0.0583,
+      "CT:PalaceInterior": 0.054,
+      "T:BombsiteB": 0.0487,
+      "T:Apartments": 0.0444,
+      "T:TSpawn": 0.0418,
+      "T:TRamp": 0.0408,
+      "T:BackAlley": 0.0349,
+      "T:PalaceAlley": 0.0294,
+      "CT:Shop": 0.0215,
+      "T:SideAlley": 0.0177,
+      "CT:Apartments": 0.0165,
+      "T:House": 0.0114,
+      "CT:BombsiteA": 0.0105,
+      "CT:SnipersNest": 0.0102,
+      "CT:Truck": 0.0087,
+      "T:TopofMid": 0.0075,
+      "CT:Middle": 0.0067,
+      "CT:Scaffolding": 0.0025,
+      "T:Scaffolding": 0.0014,
+      "T:BombsiteA": 0.0009
+    },
+    "utility_usage": 0.5
+  },
   "evidence": {
-    "note": "not fitted yet; no characteristics are attributed to the player",
-    "demos": []
+    "demos": [
+      "a5faf371fc16869a"
+    ],
+    "maps": [
+      "de_mirage"
+    ],
+    "fitted": {
+      "style.counter_strafe": {
+        "value": 0.9205,
+        "measurement": "rifle_shots_slow_share",
+        "raw": 0.9205,
+        "rule": "share of rifle shots fired at < 80 u/s",
+        "samples": 88
+      },
+      "style.crouch_spray": {
+        "value": 0.6023,
+        "measurement": "rifle_shots_crouched_share",
+        "raw": 0.6023,
+        "rule": "share of rifle shots fired crouched",
+        "samples": 88
+      },
+      "style.walk_near_enemy": {
+        "value": 0.5159,
+        "measurement": "walk_share",
+        "raw": 0.5159,
+        "rule": "share of moving time at walking speed (40-140 u/s)",
+        "samples": 13625
+      },
+      "style.reposition_rate": {
+        "value": 0.2596,
+        "measurement": "place_changes_per_min",
+        "raw": 5.192,
+        "rule": "place changes per minute / 20, clipped to [0.05,1]",
+        "samples": 18490
+      },
+      "style.aggression": {
+        "value": 0.4167,
+        "measurement": "opening_duel_rate",
+        "raw": 0.1667,
+        "rule": "opening-duel involvement per round / 0.4, clipped to [0,1]",
+        "samples": 18
+      },
+      "style.awp_preference": {
+        "value": 0.0282,
+        "measurement": "awp_shot_share",
+        "raw": 0.0282,
+        "rule": "share of shots with sniper rifles",
+        "samples": 177
+      }
+    },
+    "matched_players": [
+      {
+        "steamid": "76561197991272318",
+        "name": "ropz",
+        "map": "de_mirage"
+      }
+    ],
+    "identity_note": "matched by in-demo player name; verify the steamid belongs to the intended player",
+    "not_fitted": [
+      "style.tempo",
+      "reaction.*"
+    ],
+    "time_to_first_shot_fit": null,
+    "note": "time_to_first_shot includes aiming; run `phantom calibrate` to set reaction.* so that simulated time-to-first-shot matches this distribution"
   }
 }

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SPDX-License-Identifier: AGPL-3.0-only
+       Optional adapter: links against XBribo/CS2-Bot-Controller's BotControllerApi (AGPL-3.0),
+       therefore this project (and only this project) is licensed AGPL-3.0. -->
+  <PropertyGroup>
+    <AssemblyName>PhantomAI.BotControllerAdapter</AssemblyName>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Path to a checkout of https://github.com/XBribo/CS2-Bot-Controller -->
+    <BotControllerSrc Condition="'$(BotControllerSrc)' == ''">$(MSBuildThisFileDirectory)..\third_party\CS2-Bot-Controller</BotControllerSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CounterStrikeSharp.API" Version="$(CssApiVersion)" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\PhantomAI.Contracts\PhantomAI.Contracts.csproj"><Private>false</Private></ProjectReference>
+    <ProjectReference Include="$(BotControllerSrc)\csharp\BotControllerApi\BotControllerApi.csproj"><Private>false</Private></ProjectReference>
+  </ItemGroup>
+</Project>

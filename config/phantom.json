@@ -1,0 +1,22 @@
+{
+  "_comment": "Paths are relative to the project root. See README.md.",
+  "demos_dir": "demos",
+  "maps_dir": "maps",
+  "profiles_dir": "profiles",
+  "models_dir": "models",
+  "data_dir": "data",
+  "runtime_dir": "runtime",
+  "logs_dir": "logs",
+  "cache_dir": "data/cache",
+  "db_path": "data/phantom.db",
+  "awpy_data_dir": "data/awpy",
+  "awpy_data_version": "2000952",
+  "bridge_host": "127.0.0.1",
+  "bridge_port": 27555,
+  "api_host": "127.0.0.1",
+  "api_port": 8765,
+  "server_dir": "server",
+  "server_port": 27015,
+  "default_map": "de_mirage",
+  "language": "ru"
+}

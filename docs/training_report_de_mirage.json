@@ -1,0 +1,112 @@
+{
+ "maps": {
+  "de_mirage": {
+   "demos": [
+    "6eb6fdc165673087",
+    "a5faf371fc16869a",
+    "8da81ba2cfa29e3d"
+   ],
+   "cleaning": {
+    "input_rows": 973560,
+    "dropped_warmup_freeze": 289510,
+    "dropped_dead": 201928,
+    "dropped_spectators": 0,
+    "dropped_nan": 0,
+    "dropped_teleport": 0,
+    "output_rows": 482122
+   },
+   "spawns": {
+    "T": 24,
+    "CT": 19
+   },
+   "ttfs_report": {
+    "engagements": 747,
+    "measured": 398,
+    "already_visible": 7,
+    "prefire": 207,
+    "no_fire": 123,
+    "too_slow": 12,
+    "resolution_s": 0.0625
+   },
+   "ttfs_all": {
+    "n": 398,
+    "mean": 0.38756281407035176,
+    "p10": 0.171875,
+    "p50": 0.328125,
+    "p90": 0.640625
+   },
+   "split": {
+    "train_demos": [
+     "6eb6fdc165673087",
+     "a5faf371fc16869a"
+    ],
+    "val_demos": [
+     "8da81ba2cfa29e3d"
+    ],
+    "train_n": 51110,
+    "val_n": 4200
+   },
+   "model_version": "20261210_213751_de_mirage",
+   "results": {
+    "stay_same_place": {
+     "nll": 2.9148,
+     "top1": 0.5881,
+     "top3": 0.5881,
+     "n": 4200
+    },
+    "markov": {
+     "nll": 1.9533,
+     "top1": 0.4676,
+     "top3": 0.7605,
+     "n": 4200
+    },
+    "mlp": {
+     "nll": 0.9922,
+     "top1": 0.7136,
+     "top3": 0.9329,
+     "n": 4200
+    },
+    "gru": {
+     "nll": 0.8449,
+     "top1": 0.7238,
+     "top3": 0.9469,
+     "n": 4200
+    }
+   },
+   "active": "20261210_213751_de_mirage"
+  }
+ },
+ "demos": [
+  {
+   "path": "faceit-de_mirage-6de46e85.dem",
+   "demo_id": "6eb6fdc165673087",
+   "size": 438232524,
+   "map_name": "de_mirage",
+   "patch_version": "14166",
+   "server_name": "FACEIT.com register to play here",
+   "valid": true,
+   "error": ""
+  },
+  {
+   "path": "hltv-de_mirage-2394170.dem",
+   "demo_id": "a5faf371fc16869a",
+   "size": 347294410,
+   "map_name": "de_mirage",
+   "patch_version": "14160",
+   "server_name": "ESL Match Server #1",
+   "valid": true,
+   "error": ""
+  },
+  {
+   "path": "valve-de_mirage-472514809.dem",
+   "demo_id": "8da81ba2cfa29e3d",
+   "size": 84203211,
+   "map_name": "de_mirage",
+   "patch_version": "14169",
+   "server_name": "Valve Counter-Strike 2 eu_west Server (srcds111-fra2.271.72)",
+   "valid": true,
+   "error": ""
+  }
+ ],
+ "created": 1796938650.6131377
+}
