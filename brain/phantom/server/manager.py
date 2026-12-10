@@ -164,6 +164,13 @@ class ServerManager:
         shared = css / "shared" / "PhantomAI.Contracts"
         shared.mkdir(parents=True, exist_ok=True)
         shutil.copy2(contracts, shared / contracts.name)
+        # Plugin config (CounterStrikeSharp reads configs/plugins/<Assembly>/<Assembly>.json):
+        # keep the bridge address in sync with config/phantom.json, preserve other user edits.
+        cfg_f = css / "configs" / "plugins" / "PhantomAI" / "PhantomAI.json"
+        cfg_f.parent.mkdir(parents=True, exist_ok=True)
+        pc = json.loads(cfg_f.read_text(encoding="utf-8")) if cfg_f.exists() else {}
+        pc["BrainHost"], pc["BrainPort"] = self.cfg.bridge_host, int(self.cfg.bridge_port)
+        cfg_f.write_text(json.dumps(pc, indent=2), encoding="utf-8")
         msg = f"plugin installed to {dst}"
         adapter = src_root / "PhantomAI.BotControllerAdapter" / "bin" / "Release" / "PhantomAI.BotControllerAdapter.dll"
         if adapter.exists():

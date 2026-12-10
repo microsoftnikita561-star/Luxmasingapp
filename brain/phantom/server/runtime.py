@@ -159,12 +159,14 @@ class BrainRuntime:
                     self.agents[v].on_death()
                 if a in self.agents:
                     self.agents[a].on_kill()
-                # opponent model: bots learn where the HUMAN plays, from public info
-                for slot, who in ((a, "attacker"), (v, "victim")):
-                    p = world.players.get(slot)
-                    if p is not None and not p.is_bot and ev.data.get(f"{who}_place"):
-                        side = "T" if p.team == Team.T else "CT"
-                        self.opponent.observe(world.map_name, side, ev.data.get(f"{who}_place"))
+                # opponent model: bots learn where the HUMAN plays.  Only the
+                # victim's place is used when a bot killed the human (the
+                # killer saw it); the attacker's place is NOT used — a bot
+                # killed from behind never learned where the shot came from.
+                p = world.players.get(v)
+                if p is not None and not p.is_bot and a in self.agents and ev.data.get("victim_place"):
+                    side = "T" if p.team == Team.T else "CT"
+                    self.opponent.observe(world.map_name, side, ev.data.get("victim_place"))
 
         cmds: list[BotCommand] = []
         delivered = {t: c.deliver(world.time) for t, c in self.comms.items()}
@@ -176,6 +178,12 @@ class BrainRuntime:
                 if _from != slot:
                     agent.mem.receive_callout(enemy, pos, t)
             obs = self.perception.build(world, slot)
+            if self.mk is not None:
+                for e in obs.seen:  # sightings of the human, by this bot's own eyes
+                    q = world.players.get(e.slot)
+                    if q is not None and not q.is_bot:
+                        self.opponent.observe(world.map_name, "T" if q.team == Team.T else "CT",
+                                              self.mk.place_of(e.pos), w=1.0 / 32.0)
             cmds.append(agent.think(obs, self.mk, self.comms.get(p.team)))
         self.stats.add((time.perf_counter() - t0) * 1000.0)
         return cmds

@@ -9,6 +9,7 @@ progress (written by the training subprocess), stats from SQLite.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import logging.handlers
@@ -229,21 +230,14 @@ class Hub:
 
 
 hub: Hub | None = None
-app = FastAPI(title="Phantom AI", version="0.1.0")
 
 
-def H() -> Hub:
-    assert hub is not None
-    return hub
-
-
-@app.on_event("startup")
-async def _startup():
+@contextlib.asynccontextmanager
+async def lifespan(_app: FastAPI):
     global hub
     hub = Hub()
     srv = await asyncio.start_server(hub.handle_plugin, hub.cfg.bridge_host, hub.cfg.bridge_port)
     log.info("bridge listening on %s:%s", hub.cfg.bridge_host, hub.cfg.bridge_port)
-    app.state.bridge = srv
 
     async def pinger():
         while True:
@@ -255,7 +249,26 @@ async def _startup():
                 except Exception:
                     pass
 
-    app.state.pinger = asyncio.create_task(pinger())
+    task = asyncio.create_task(pinger())
+    try:
+        yield
+    finally:
+        task.cancel()
+        if hub.writer is not None:
+            hub.writer.close()
+        srv.close()
+        await srv.wait_closed()
+        if hub.train_proc is not None and hub.train_proc.poll() is None:
+            hub.train_proc.terminate()
+        hub.db.set_kv("opponent_model", hub.controller.runtime.opponent.counts) if hub.controller.runtime else None
+
+
+app = FastAPI(title="Phantom AI", version="0.1.0", lifespan=lifespan)
+
+
+def H() -> Hub:
+    assert hub is not None
+    return hub
 
 
 # ----------------------------------------------------------------- models

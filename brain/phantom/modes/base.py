@@ -80,6 +80,24 @@ class ModeContext:
 
     def spot(self, place: str, avoid: list[Vec3] | None = None, min_sep: float = 120.0,
              near: Vec3 | None = None) -> Vec3 | None:
+        """A random standable point in ``place`` at least ``min_sep`` from ``avoid``.
+
+        Small places (e.g. Mirage Stairs) cannot hold several players at full
+        separation: the separation is relaxed down to 48 u (player hull ~32 u),
+        then a neighbouring place is used."""
+        sep = min_sep
+        while sep >= 48.0:
+            p = self._spot(place, avoid, sep, near)
+            if p is not None:
+                return p
+            sep *= 0.6
+        for nb in sorted(self.place_graph().get(place, set())):
+            p = self._spot(nb, avoid, 48.0, near)
+            if p is not None:
+                return p
+        return None
+
+    def _spot(self, place: str, avoid: list[Vec3] | None, min_sep: float, near: Vec3 | None) -> Vec3 | None:
         areas = [a for a in self.mk.areas_in_place(place) if (a.max.x - a.min.x) >= 24 and (a.max.y - a.min.y) >= 24]
         if not areas:
             return None
