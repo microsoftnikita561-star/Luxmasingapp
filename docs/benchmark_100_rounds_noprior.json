@@ -1,0 +1,118 @@
+{
+ "harness": "phantom.sim (simplified world on real nav mesh; NOT CS2)",
+ "map": "de_mirage",
+ "rounds_requested": 100,
+ "rounds_completed": 100,
+ "errors": [],
+ "with_prior": false,
+ "prior": null,
+ "brain_latency_per_update_10_bots": {
+  "updates": 276167,
+  "mean_ms": 0.96,
+  "p50_ms": 1.247,
+  "p95_ms": 2.279,
+  "p99_ms": 4.295,
+  "max_ms": 49.313
+ },
+ "wall_s": 624.5,
+ "cpu_s": 618.3,
+ "simulated_s": 8630.2,
+ "rss_mb": 165.2,
+ "outcomes": {
+  "T:exploded": 74,
+  "CT:time": 18,
+  "T:eliminated": 4,
+  "CT:eliminated": 4
+ },
+ "plans": {
+  "T:execute_B": 21,
+  "CT:standard": 74,
+  "T:split_B": 19,
+  "CT:stack_A": 13,
+  "T:default_A": 10,
+  "CT:aggressive": 8,
+  "T:rush_A": 7,
+  "T:split_A": 15,
+  "T:execute_A": 14,
+  "CT:stack_B": 5,
+  "T:rush_B": 3,
+  "T:default_B": 11
+ },
+ "round_duration_s": {
+  "p10": 45.1,
+  "median": 88.0,
+  "p90": 117.3
+ },
+ "bots": {
+  "T": {
+   "speed": {
+    "moving_share": 0.7136,
+    "walk_share_of_moving": 0.3176,
+    "run_share_of_moving": 0.6824
+   },
+   "top_places": {
+    "BombsiteB": 27714,
+    "BombsiteA": 22078,
+    "TSpawn": 11611,
+    "BackAlley": 10474,
+    "PalaceAlley": 9970,
+    "SideAlley": 7072,
+    "TopofMid": 6610,
+    "Middle": 6309
+   }
+  },
+  "CT": {
+   "speed": {
+    "moving_share": 0.4016,
+    "walk_share_of_moving": 0.376,
+    "run_share_of_moving": 0.624
+   },
+   "top_places": {
+    "BombsiteA": 22074,
+    "": 20299,
+    "Shop": 16506,
+    "Apartments": 13228,
+    "PalaceAlley": 13116,
+    "CTSpawn": 12903,
+    "TRamp": 10456,
+    "BombsiteB": 3324
+   }
+  }
+ },
+ "holdout_comparison": {
+  "demo_id": "8da81ba2cfa29e3d",
+  "note": "held-out demo is not used in training; occupancy JSD 0 = identical, 1 = disjoint",
+  "place_jsd_T": 0.4222,
+  "place_jsd_CT": 0.5731,
+  "humans_speed_T": {
+   "moving_share": 0.8231,
+   "walk_share_of_moving": 0.0814,
+   "run_share_of_moving": 0.9186
+  },
+  "humans_speed_CT": {
+   "moving_share": 0.4174,
+   "walk_share_of_moving": 0.2886,
+   "run_share_of_moving": 0.7114
+  },
+  "humans_top_places_T": {
+   "TSpawn": 6186,
+   "BombsiteA": 6024,
+   "CTSpawn": 5788,
+   "PalaceAlley": 4038,
+   "PalaceInterior": 1715,
+   "TRamp": 1167,
+   "Jungle": 315,
+   "Scaffolding": 193
+  },
+  "humans_top_places_CT": {
+   "CTSpawn": 14081,
+   "BombsiteA": 1228,
+   "SnipersNest": 157,
+   "PalaceAlley": 81,
+   "BombsiteB": 75,
+   "Truck": 67,
+   "Middle": 54,
+   "Shop": 53
+  }
+ }
+}
