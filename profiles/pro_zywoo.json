@@ -1,0 +1,11 @@
+{
+  "id": "pro_zywoo",
+  "name": "ZywOo (template)",
+  "provenance": "template",
+  "reference_player": "ZywOo",
+  "description": "Шаблон для профиля, основанного на демках ZywOo. Пока НЕ обучен: используются нейтральные значения по умолчанию. Запустите `train.bat --fit-profile ZywOo` с демками, где играет ZywOo.",
+  "evidence": {
+    "note": "not fitted yet; no characteristics are attributed to the player",
+    "demos": []
+  }
+}

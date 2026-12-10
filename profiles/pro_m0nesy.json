@@ -1,0 +1,11 @@
+{
+  "id": "pro_m0nesy",
+  "name": "m0NESY (template)",
+  "provenance": "template",
+  "reference_player": "m0NESY",
+  "description": "Шаблон для профиля, основанного на демках m0NESY. Пока НЕ обучен: используются нейтральные значения по умолчанию. Запустите `train.bat --fit-profile m0NESY` с демками, где играет m0NESY.",
+  "evidence": {
+    "note": "not fitted yet; no characteristics are attributed to the player",
+    "demos": []
+  }
+}

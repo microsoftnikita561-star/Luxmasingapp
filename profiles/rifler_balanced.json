@@ -1,0 +1,10 @@
+{
+  "id": "rifler_balanced",
+  "name": "Balanced Rifler",
+  "provenance": "experimental",
+  "description": "Ручной архетип: сбалансированный стрелок.",
+  "style": {},
+  "evidence": {
+    "note": "hand-made design values, not measured from anyone"
+  }
+}

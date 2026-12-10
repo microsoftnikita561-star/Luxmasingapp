@@ -1,0 +1,11 @@
+{
+  "id": "pro_s1mple",
+  "name": "s1mple (template)",
+  "provenance": "template",
+  "reference_player": "s1mple",
+  "description": "Шаблон для профиля, основанного на демках s1mple. Пока НЕ обучен: используются нейтральные значения по умолчанию. Запустите `train.bat --fit-profile s1mple` с демками, где играет s1mple.",
+  "evidence": {
+    "note": "not fitted yet; no characteristics are attributed to the player",
+    "demos": []
+  }
+}

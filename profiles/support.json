@@ -1,0 +1,17 @@
+{
+  "id": "support",
+  "name": "Support",
+  "provenance": "experimental",
+  "description": "Ручной архетип: играет вторым, размены и поддержка.",
+  "style": {
+    "aggression": 0.4,
+    "risk": 0.4,
+    "tempo": 0.5,
+    "teamplay": 0.9,
+    "lurk": 0.05,
+    "utility_usage": 0.8
+  },
+  "evidence": {
+    "note": "hand-made design values, not measured from anyone"
+  }
+}

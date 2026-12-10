@@ -1,0 +1,19 @@
+{
+  "id": "entry_fragger",
+  "name": "Entry Fragger",
+  "provenance": "experimental",
+  "description": "Ручной архетип: первым заходит на точку, быстрый темп, широкие пики.",
+  "style": {
+    "aggression": 0.85,
+    "risk": 0.7,
+    "tempo": 0.75,
+    "wide_peek": 0.7,
+    "jiggle_peek": 0.25,
+    "teamplay": 0.55,
+    "lurk": 0.05,
+    "walk_near_enemy": 0.3
+  },
+  "evidence": {
+    "note": "hand-made design values, not measured from anyone"
+  }
+}

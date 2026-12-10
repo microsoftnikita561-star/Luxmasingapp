@@ -1,0 +1,18 @@
+{
+  "id": "awper",
+  "name": "AWPer",
+  "provenance": "experimental",
+  "description": "Ручной архетип: снайпер, держит дальние углы, мало широких пиков.",
+  "style": {
+    "aggression": 0.35,
+    "risk": 0.45,
+    "tempo": 0.4,
+    "awp_preference": 0.95,
+    "wide_peek": 0.15,
+    "jiggle_peek": 0.5,
+    "counter_strafe": 0.95
+  },
+  "evidence": {
+    "note": "hand-made design values, not measured from anyone"
+  }
+}

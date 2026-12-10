@@ -1,0 +1,11 @@
+{
+  "id": "pro_ropz",
+  "name": "ropz (template)",
+  "provenance": "template",
+  "reference_player": "ropz",
+  "description": "Шаблон для профиля, основанного на демках ropz. Пока НЕ обучен: используются нейтральные значения по умолчанию. Запустите `train.bat --fit-profile ropz` с демками, где играет ropz.",
+  "evidence": {
+    "note": "not fitted yet; no characteristics are attributed to the player",
+    "demos": []
+  }
+}

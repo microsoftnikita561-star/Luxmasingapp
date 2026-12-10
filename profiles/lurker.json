@@ -1,0 +1,17 @@
+{
+  "id": "lurker",
+  "name": "Lurker",
+  "provenance": "experimental",
+  "description": "Ручной архетип: играет отдельно от команды, тихо, поздние тайминги.",
+  "style": {
+    "aggression": 0.45,
+    "risk": 0.55,
+    "tempo": 0.2,
+    "lurk": 0.95,
+    "walk_near_enemy": 0.9,
+    "teamplay": 0.35
+  },
+  "evidence": {
+    "note": "hand-made design values, not measured from anyone"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "pro_niko",
+  "name": "NiKo (template)",
+  "provenance": "template",
+  "reference_player": "NiKo",
+  "description": "Шаблон для профиля, основанного на демках NiKo. Пока НЕ обучен: используются нейтральные значения по умолчанию. Запустите `train.bat --fit-profile NiKo` с демками, где играет NiKo.",
+  "evidence": {
+    "note": "not fitted yet; no characteristics are attributed to the player",
+    "demos": []
+  }
+}

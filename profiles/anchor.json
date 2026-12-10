@@ -1,0 +1,19 @@
+{
+  "id": "anchor",
+  "name": "Anchor",
+  "provenance": "experimental",
+  "description": "Ручной архетип: держит точку, редко идёт в размен без информации.",
+  "style": {
+    "aggression": 0.25,
+    "risk": 0.3,
+    "tempo": 0.3,
+    "wide_peek": 0.2,
+    "jiggle_peek": 0.6,
+    "teamplay": 0.7,
+    "reposition_rate": 0.5,
+    "walk_near_enemy": 0.8
+  },
+  "evidence": {
+    "note": "hand-made design values, not measured from anyone"
+  }
+}
