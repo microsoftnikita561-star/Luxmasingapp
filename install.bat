@@ -40,7 +40,8 @@ echo [3/6] Python-зависимости...
 rem ---- 3. Геометрия карт awpy (для анализа реакции в демках; необязательно) -----
 echo [4/6] Данные карт awpy (версия из config\phantom.json)...
 set "AWPY_DATA_DIR=%CD%\data\awpy"
-for /f "usebackq delims=" %%v in (`"%VPY%" -c "import json;print(json.load(open('config/phantom.json',encoding='utf-8')).get('awpy_data_version','2000952'))"`) do set "AWPYVER=%%v"
+set "AWPYVER=2000952"
+for /f "usebackq delims=" %%v in (`call "%VPY%" -c "import json;print(json.load(open('config/phantom.json',encoding='utf-8')).get('awpy_data_version','2000952'))"`) do set "AWPYVER=%%v"
 "%VPY%" -m awpy get %AWPYVER% || echo   [предупреждение] не скачалось: время реакции из демок не будет считаться, остальное работает.
 
 rem ---- 4. Плагин CS2 (.NET 10 SDK) -----------------------------------------------
@@ -52,8 +53,8 @@ if %ERRORLEVEL% neq 0 (
 )
 dotnet build server-plugin\PhantomAI.Contracts -c Release || exit /b 1
 dotnet build server-plugin\PhantomAI.Plugin -c Release || exit /b 1
-if exist server-plugin\third_party\CS2-Bot-Controller (
-  echo   найден CS2-Bot-Controller: собираю адаптер (AGPL-3.0)
+if exist server-plugin\third_party\CS2-Bot-Controller\csharp\BotControllerApi (
+  echo   найден CS2-Bot-Controller: собираю адаптер ^(AGPL-3.0^)
   dotnet build server-plugin\PhantomAI.BotControllerAdapter -c Release
 )
 
