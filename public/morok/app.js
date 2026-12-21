@@ -1,33 +1,46 @@
 // Морок — камера тёмного фэнтези.
 //
 // Кадр с камеры → нейросеть переноса стиля (arbitrary-image-stylization, TensorFlow.js, WebGL)
-// → шейдер: возвращает мелкие детали, красит в палитру стиля, добавляет туман, искры, виньетку.
+// → шейдер: возвращает мелкие детали, красит в палитру стиля, добавляет свечение, молнии, туман, искры.
 // Сеть считает в своём темпе (5–20 кадров/с на телефоне), а экран рисуется каждый кадр
 // и плавно перетекает от предыдущего результата к новому.
 
 import { STYLE_VECTORS } from './styles.js';
 
 const PRESETS = [
+  // Яркая «ностальгическая» сказка: фиолетовая ночь, оранжевые огни, свечение и молнии.
+  { id: 'nostalgia', name: 'Грибная ночь',
+    shadow: [0.22, 0.08, 0.62], high: [1.0, 0.86, 0.45], tone: 0.25, sat: 1.08, contrast: 0.45, exposure: 0.96, gamma: 1.12,
+    fog: [0.36, 0.20, 0.95], fogAmt: 0.30, spark: [1.0, 0.60, 0.15], sparkAmt: 1.4, sparkDir: 0.5, vig: 0.7,
+    bloom: 0.45, bolt: 1.0, boltColor: [0.55, 0.45, 1.0] },
+  { id: 'sun', name: 'Красное солнце',
+    shadow: [0.30, 0.08, 0.50], high: [1.0, 0.76, 0.25], tone: 0.22, sat: 1.05, contrast: 0.45, exposure: 0.94, gamma: 1.12,
+    fog: [0.95, 0.32, 0.08], fogAmt: 0.22, spark: [1.0, 0.72, 0.20], sparkAmt: 1.3, sparkDir: 0.7, vig: 0.7,
+    bloom: 0.45, bolt: 0.0, boltColor: [1.0, 0.6, 0.2] },
+  { id: 'village', name: 'Сказочная деревня',
+    shadow: [0.10, 0.20, 0.60], high: [1.0, 0.90, 0.55], tone: 0.22, sat: 1.05, contrast: 0.45, exposure: 0.94, gamma: 1.12,
+    fog: [0.25, 0.45, 0.95], fogAmt: 0.26, spark: [0.70, 1.0, 0.55], sparkAmt: 1.1, sparkDir: 0.3, vig: 0.7,
+    bloom: 0.4, bolt: 0.5, boltColor: [0.45, 0.75, 1.0] },
   { id: 'gothic', name: 'Готика',
     shadow: [0.15, 0.24, 0.31], high: [0.93, 0.89, 0.77], tone: 0.6, sat: 0.6, contrast: 0.5, exposure: 1.05, gamma: 1.1,
-    fog: [0.40, 0.48, 0.55], fogAmt: 0.40, spark: [0.78, 0.86, 1.0], sparkAmt: 0.45, sparkDir: -0.55, vig: 0.88 },
+    fog: [0.40, 0.48, 0.55], fogAmt: 0.40, spark: [0.78, 0.86, 1.0], sparkAmt: 0.45, sparkDir: -0.55, vig: 0.88, bloom: 0.2, bolt: 0, boltColor: [0.6, 0.7, 1.0] },
   { id: 'blood', name: 'Кровавая луна',
     shadow: [0.58, 0.03, 0.05], high: [1.0, 0.78, 0.55], tone: 0.8, sat: 0.85, contrast: 0.55, exposure: 1.05, gamma: 1.12,
-    fog: [0.50, 0.04, 0.04], fogAmt: 0.45, spark: [1.0, 0.36, 0.10], sparkAmt: 1.25, sparkDir: 0.8, vig: 0.92 },
+    fog: [0.50, 0.04, 0.04], fogAmt: 0.45, spark: [1.0, 0.36, 0.10], sparkAmt: 1.25, sparkDir: 0.8, vig: 0.92, bloom: 0.3, bolt: 0, boltColor: [0.6, 0.7, 1.0] },
   { id: 'engraving', name: 'Гравюра',
     shadow: [0.27, 0.23, 0.18], high: [0.94, 0.88, 0.74], tone: 1.0, sat: 0.0, contrast: 0.75, exposure: 0.92, gamma: 1.2,
-    fog: [0.50, 0.46, 0.38], fogAmt: 0.18, spark: [0.9, 0.85, 0.7], sparkAmt: 0.18, sparkDir: -0.3, vig: 0.95 },
+    fog: [0.50, 0.46, 0.38], fogAmt: 0.18, spark: [0.9, 0.85, 0.7], sparkAmt: 0.18, sparkDir: -0.3, vig: 0.95, bloom: 0, bolt: 0, boltColor: [0.6, 0.7, 1.0] },
   { id: 'forest', name: 'Гиблый лес',
     shadow: [0.06, 0.30, 0.22], high: [0.80, 0.95, 0.66], tone: 0.68, sat: 0.6, contrast: 0.5, exposure: 1.05, gamma: 1.1,
-    fog: [0.22, 0.42, 0.35], fogAmt: 0.52, spark: [0.60, 1.0, 0.45], sparkAmt: 0.75, sparkDir: 0.25, vig: 0.9 },
+    fog: [0.22, 0.42, 0.35], fogAmt: 0.52, spark: [0.60, 1.0, 0.45], sparkAmt: 0.75, sparkDir: 0.25, vig: 0.9, bloom: 0.25, bolt: 0, boltColor: [0.6, 0.7, 1.0] },
   { id: 'abyss', name: 'Бездна',
     shadow: [0.26, 0.12, 0.52], high: [0.60, 0.90, 1.0], tone: 0.72, sat: 0.7, contrast: 0.5, exposure: 1.05, gamma: 1.1,
-    fog: [0.22, 0.12, 0.46], fogAmt: 0.46, spark: [0.50, 0.82, 1.0], sparkAmt: 0.7, sparkDir: 0.4, vig: 0.92 },
+    fog: [0.22, 0.12, 0.46], fogAmt: 0.46, spark: [0.50, 0.82, 1.0], sparkAmt: 0.7, sparkDir: 0.4, vig: 0.92, bloom: 0.3, bolt: 0, boltColor: [0.6, 0.7, 1.0] },
   { id: 'ash', name: 'Пепел',
     shadow: [0.30, 0.25, 0.22], high: [0.98, 0.88, 0.76], tone: 0.55, sat: 0.5, contrast: 0.55, exposure: 1.05, gamma: 1.12,
-    fog: [0.40, 0.38, 0.36], fogAmt: 0.44, spark: [1.0, 0.50, 0.15], sparkAmt: 1.25, sparkDir: 0.65, vig: 0.9 },
+    fog: [0.40, 0.38, 0.36], fogAmt: 0.44, spark: [1.0, 0.50, 0.15], sparkAmt: 1.25, sparkDir: 0.65, vig: 0.9, bloom: 0.25, bolt: 0, boltColor: [0.6, 0.7, 1.0] },
 ];
-const GRADE_KEYS = ['shadow', 'high', 'tone', 'sat', 'contrast', 'exposure', 'gamma', 'fog', 'fogAmt', 'spark', 'sparkAmt', 'sparkDir', 'vig'];
+const GRADE_KEYS = ['shadow', 'high', 'tone', 'sat', 'contrast', 'exposure', 'gamma', 'fog', 'fogAmt', 'spark', 'sparkAmt', 'sparkDir', 'vig', 'bloom', 'bolt', 'boltColor'];
 
 // Короткая сторона кадра для нейросети. Подбирается на ходу под скорость телефона.
 const SIDES = [128, 160, 192, 224, 256, 288, 320];
@@ -79,8 +92,8 @@ out vec4 outColor;
 uniform sampler2D uVidA, uVidB, uStyA, uStyB;
 uniform vec2 uCropA, uCropB;
 uniform float uMix, uStrength, uHasSty, uTime, uMirror, uBypass, uAspect;
-uniform vec3 uShadow, uHigh, uFog, uSpark;
-uniform float uTone, uSat, uContrast, uExposure, uGamma, uFogAmt, uSparkAmt, uSparkDir, uVig;
+uniform vec3 uShadow, uHigh, uFog, uSpark, uBoltColor;
+uniform float uTone, uSat, uContrast, uExposure, uGamma, uFogAmt, uSparkAmt, uSparkDir, uVig, uBloom, uBolt;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 
@@ -108,11 +121,15 @@ float fbm(vec2 p) {
 
 // Картина от нейросети мельче экрана, поэтому мелкие детали (разница между резким кадром
 // и его размытой копией из мип-уровня) берём из самого видео.
-vec3 compose(sampler2D vid, sampler2D sty, vec2 crop, vec2 q) {
+// В glow кладём размытую копию того же кадра — из неё потом делается свечение ярких мест.
+vec3 compose(sampler2D vid, sampler2D sty, vec2 crop, vec2 q, out vec3 glow) {
   vec2 uv = (q - 0.5) * crop + 0.5;
   vec3 v = texture(vid, uv).rgb;
   vec3 s = mix(v, texture(sty, q).rgb, uHasSty);
   float detail = dot(v - textureLod(vid, uv, 3.0).rgb, LUMA);
+  vec3 softVid = 0.5 * (textureLod(vid, uv, 4.0).rgb + textureLod(vid, uv, 6.0).rgb);
+  vec3 softSty = 0.5 * (textureLod(sty, q, 2.0).rgb + textureLod(sty, q, 4.0).rgb);
+  glow = mix(softVid, mix(softVid, softSty, uHasSty), uStrength);
   return mix(v, s + detail * 0.55, uStrength);
 }
 
@@ -148,14 +165,33 @@ float sparks(vec2 sp, float t) {
   return acc;
 }
 
+// Жилы молний: тонкие линии там, где шум проходит через середину; дёргаются и вспыхивают сериями.
+float fbm3(vec2 p) {
+  float a = 0.5, s = 0.0;
+  for (int i = 0; i < 3; i++) { s += a * vnoise(p); p = p * 2.03 + vec2(17.1, 9.2); a *= 0.5; }
+  return s;
+}
+float bolts(vec2 sp, float t) {
+  float jit = floor(t * 9.0);
+  vec2 p = sp * 2.4 + vec2(0.0, t * 0.04);
+  float n = fbm3(p + fbm3(p * 1.7 + jit * 0.37) * 0.7);
+  float line = 0.022 / (abs(n - 0.44) + 0.022);
+  float patch_ = smoothstep(0.42, 0.7, vnoise(sp * 1.6 + floor(t * 2.5) * 5.1));
+  float burst = 0.35 + 0.65 * smoothstep(0.35, 0.8, vnoise(vec2(t * 1.7, 3.7)));
+  return line * line * patch_ * burst;
+}
+
 void main() {
   vec2 q = vUv;
   q.x = mix(q.x, 1.0 - q.x, uMirror);
   q.y = 1.0 - q.y;
 
-  vec3 a = compose(uVidA, uStyA, uCropA, q);
-  vec3 b = compose(uVidB, uStyB, uCropB, q);
+  vec3 glowA, glowB;
+  vec3 a = compose(uVidA, uStyA, uCropA, q, glowA);
+  vec3 b = compose(uVidB, uStyB, uCropB, q, glowB);
   vec3 c = gradeColor(mix(a, b, uMix));
+  vec3 hot = max(gradeColor(mix(glowA, glowB, uMix)) - 0.42, 0.0);
+  c += hot * (0.6 + hot) * uBloom * 1.6;
 
   vec2 p = vUv - 0.5;
   vec2 sp = vec2(p.x * uAspect, p.y);
@@ -165,6 +201,10 @@ void main() {
   float fog = smoothstep(0.38, 0.85, n) * (0.3 + 0.7 * smoothstep(0.5, -0.5, p.y));
   c = mix(c, uFog, fog * uFogAmt);
   c += uSpark * sparks(sp, t) * uSparkAmt;
+  if (uBolt > 0.0) {
+    float dark = 1.0 - smoothstep(0.12, 0.6, dot(c, LUMA)); // молнии бегут по тёмному, как по небу
+    c += uBoltColor * bolts(sp, t) * (0.25 + 0.75 * dark) * uBolt * 2.2;
+  }
 
   float vig = smoothstep(1.5, 0.45, length(p) * 2.0);
   c *= mix(1.0, vig, uVig);
@@ -225,7 +265,7 @@ function initGL() {
     return t;
   };
   vid.tex = [makeTex(true), makeTex(true), makeTex(true)];
-  sty.tex = [makeTex(false), makeTex(false)];
+  sty.tex = [makeTex(true), makeTex(true)];
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 }
 
@@ -305,6 +345,9 @@ function draw(now) {
   gl.uniform1f(uni.uSparkAmt, grade.sparkAmt);
   gl.uniform1f(uni.uSparkDir, grade.sparkDir);
   gl.uniform1f(uni.uVig, grade.vig);
+  gl.uniform1f(uni.uBloom, grade.bloom);
+  gl.uniform1f(uni.uBolt, grade.bolt < 0.01 ? 0 : grade.bolt);
+  gl.uniform3fv(uni.uBoltColor, grade.boltColor);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
@@ -375,14 +418,17 @@ async function stylizeOnce() {
   if (nn.bytes.length !== data.length) return; // размер сменился, пока считали
   nn.bytes.set(data); // Uint8ClampedArray сам округляет и обрезает до 0..255
 
-  gl.bindTexture(gl.TEXTURE_2D, sty.tex[sty.prev]);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, nn.bytes);
+  const uploadStyled = (slot) => {
+    gl.bindTexture(gl.TEXTURE_2D, sty.tex[slot]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, nn.bytes);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  };
+  uploadStyled(sty.prev);
   [sty.prev, sty.cur] = [sty.cur, sty.prev];
   [vid.prev, vid.cur, vid.next] = [vid.cur, vid.next, vid.prev];
   if (!sty.has) {
     // первый результат: показываем его сразу, без перетекания из пустой текстуры
-    gl.bindTexture(gl.TEXTURE_2D, sty.tex[sty.prev]);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, nn.bytes);
+    uploadStyled(sty.prev);
     vid.crop[vid.prev] = vid.crop[vid.cur];
     sty.has = true;
   }
