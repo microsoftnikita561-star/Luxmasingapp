@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07070a">
+<title>Морок — камера тёмного фэнтези</title>
+<meta name="description" content="Камера, которая в реальном времени превращает всё, что видит, в тёмное фэнтези. Нейросеть работает прямо на телефоне.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="view" aria-label="Изображение с камеры в стиле тёмного фэнтези"></canvas>
+<div id="flash"></div>
+
+<header id="hud" hidden>
+  <span class="mark">Морок</span>
+  <span id="rec-time" hidden><i></i><b>0:00</b></span>
+  <span id="fps"></span>
+</header>
+
+<section id="controls" hidden>
+  <label class="strength">
+    <span>Сила морока</span>
+    <input id="strength" type="range" min="0" max="100" value="100" aria-label="Сила эффекта">
+  </label>
+  <div id="styles" role="radiogroup" aria-label="Стиль"></div>
+  <div class="actions">
+    <button id="flip" class="round" aria-label="Сменить камеру">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/></svg>
+    </button>
+    <button id="shot" aria-label="Сделать фото"><i></i></button>
+    <button id="rec" class="round" aria-label="Записать видео" aria-pressed="false"><i></i></button>
+  </div>
+  <p class="hint">Зажми картинку, чтобы увидеть оригинал</p>
+</section>
+
+<main id="start">
+  <div class="start-inner">
+    <p class="eyebrow">камера тёмного фэнтези</p>
+    <h1>Морок</h1>
+    <p class="lead">Наведи телефон на что угодно — нейросеть на лету перепишет кадр в тёмную сказку: фиолетовая ночь, огни, молнии, туман.</p>
+    <button id="go" disabled>Загружаю нейросеть…</button>
+    <div class="bar"><i id="bar"></i></div>
+    <p id="msg" class="note">Всё считается прямо на телефоне. Видео никуда не отправляется.</p>
+  </div>
+</main>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/tf.es2017.min.js" defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
